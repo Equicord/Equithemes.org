@@ -63,7 +63,8 @@ async function POST(req: NextApiRequest, res: NextApiResponse) {
             });
         }
 
-        const totalThemes = await themesCollection.countDocuments();
+        const lastTheme = await themesCollection.find().sort({ id: -1 }).limit(1).next();
+        const themeId = (lastTheme?.id ?? 0) + 1;
 
         let imageExt = "png";
         let base64Content = "";
@@ -120,7 +121,7 @@ async function POST(req: NextApiRequest, res: NextApiResponse) {
             .replace(/\.\./g, "")
             .replace(/[^A-Za-z0-9._-]/g, "") || "theme";
         const safeExt = imageExt.replace(/[^A-Za-z0-9]/g, "") || "png";
-        const fileName = `${safeTitle}_${totalThemes + 1}.${safeExt}`;
+        const fileName = `${safeTitle}_${themeId}.${safeExt}`;
 
         if (isBase64) {
             const fs = require('fs');
@@ -181,7 +182,7 @@ async function POST(req: NextApiRequest, res: NextApiResponse) {
 
         const newTheme = {
             name: theme.title,
-            id: totalThemes + 1,
+            id: themeId,
             type: tags.includes("snippet") ? "snippet" : "theme",
             description: theme.description,
             // eslint-disable-next-line no-unused-vars
